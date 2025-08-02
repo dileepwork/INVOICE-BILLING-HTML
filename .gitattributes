@@ -1,2 +1,119 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Billing Software</title>
+  <style>
+    * { font-family: Arial, sans-serif; margin: 0; padding: 0; box-sizing: border-box; }
+    body { padding: 10px; background: #f8f8f8; }
+    .container { max-width: 400px; margin: auto; background: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 0 10px #ccc; }
+    h2 { text-align: center; margin-bottom: 10px; }
+    input, button { width: 100%; margin: 5px 0; padding: 8px; border: 1px solid #ccc; border-radius: 5px; }
+    .item-list { margin-top: 10px; font-size: 14px; }
+    .item-row { display: flex; justify-content: space-between; border-bottom: 1px dashed #ccc; padding: 4px 0; }
+    .print-btn { background: #28a745; color: white; border: none; cursor: pointer; }
+
+    #invoice-output {
+      white-space: pre;
+      font-size: 13px;
+      margin-top: 10px;
+      background: #f1f1f1;
+      padding: 10px;
+      border-radius: 5px;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #invoice-output, #invoice-output * {
+        visibility: visible;
+      }
+      #invoice-output {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2> Invoice</h2>
+    <input type="text" id="customer" placeholder="Customer Name" />
+    <input type="text" id="phone" placeholder="Phone Number" />
+
+    <input type="text" id="item" placeholder="Item Name" />
+    <input type="number" id="price" placeholder="Price" />
+    <input type="number" id="qty" placeholder="Quantity" />
+    <button onclick="addItem()">Add Item</button>
+
+    <div class="item-list" id="itemList"></div>
+
+    <button onclick="generateInvoice()">Generate Invoice</button>
+    <button class="print-btn" onclick="window.print()">Print Invoice</button>
+
+    <div id="invoice-output"></div>
+  </div>
+
+  <script>
+    const items = [];
+
+    function addItem() {
+      const name = document.getElementById('item').value;
+      const price = parseFloat(document.getElementById('price').value);
+      const qty = parseInt(document.getElementById('qty').value);
+
+      if (!name || isNaN(price) || isNaN(qty)) return alert("Enter all item fields correctly");
+
+      items.push({ name, price, qty, total: price * qty });
+      updateItemList();
+
+      document.getElementById('item').value = "";
+      document.getElementById('price').value = "";
+      document.getElementById('qty').value = "";
+    }
+
+    function updateItemList() {
+      const list = document.getElementById('itemList');
+      list.innerHTML = '';
+      items.forEach(i => {
+        const div = document.createElement('div');
+        div.className = 'item-row';
+        div.textContent = `${i.name} x${i.qty} - ₹${i.total.toFixed(2)}`;
+        list.appendChild(div);
+      });
+    }
+
+    function generateInvoice() {
+      const customer = document.getElementById('customer').value;
+      const phone = document.getElementById('phone').value;
+      if (!customer || !phone) return alert("Enter customer details");
+
+      let output = "";
+      output += "   *** VELA DRY WASH ***\n";
+      output += "ARASA THOTTAM, SELLIPALAYAM\nUTHUKULI - 638751\nPh: 9566442121\n";
+      output += "------------------------------\n";
+      output += `Date: ${new Date().toLocaleString()}\n`;
+      output += `Customer: ${customer}\nPhone: ${phone}\n`;
+      output += "------------------------------\n";
+      output += "Item        Qty   Price  Total\n";
+      output += "------------------------------\n";
+
+      let grandTotal = 0;
+      items.forEach(i => {
+        output += `${i.name.padEnd(10)} ${String(i.qty).padEnd(5)} ₹${i.price.toFixed(2).padEnd(6)} ₹${i.total.toFixed(2)}\n`;
+        grandTotal += i.total;
+      });
+      output += "------------------------------\n";
+      output += `Total: ₹${grandTotal.toFixed(2)}\n`;
+      output += "------------------------------\n";
+      output += "     Thank you! Visit again\n";
+
+      document.getElementById('invoice-output').textContent = output;
+    }
+  </script>
+</body>
+</html>
